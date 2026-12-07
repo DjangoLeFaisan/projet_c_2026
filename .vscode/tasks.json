@@ -1,0 +1,13 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Compiler tous les .c",
+      "type": "shell",
+      "command": "$files = @(Get-ChildItem -Path '${workspaceFolder}' -Recurse -Filter *.c | Where-Object { $_.FullName -notlike '*\\build\\*' } | ForEach-Object { $_.FullName }); New-Item -ItemType Directory -Force -Path '${workspaceFolder}\\build' | Out-Null; & 'C:\\msys64\\ucrt64\\bin\\gcc.exe' -g -Wall -Wextra @files -o '${workspaceFolder}\\build\\main.exe'; exit $LASTEXITCODE",
+      "options": { "shell": { "executable": "powershell.exe", "args": ["-NoProfile", "-Command"] } },
+      "problemMatcher": "$gcc",
+      "group": { "kind": "build", "isDefault": true }
+    }
+  ]
+}
