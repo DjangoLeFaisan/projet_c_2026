@@ -8,7 +8,7 @@
       "program": "${workspaceFolder}/build/main.exe",
       "args": [],
       "cwd": "${workspaceFolder}",
-      "externalConsole": true,
+      "externalConsole": false,
       "MIMode": "gdb",
       "miDebuggerPath": "C:/msys64/ucrt64/bin/gdb.exe",
       "preLaunchTask": "Compiler tous les .c",
