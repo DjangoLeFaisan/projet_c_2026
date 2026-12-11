@@ -1,6 +1,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "main.h"
+#include "commands.h"
+
+// Variables globales
+char currentFile[] = "fileTest";
 
 int stringLength(char* string) {
 
@@ -62,7 +67,7 @@ int sliceInput(char* userInput, char* destCommandName, char* destArg_1, char* de
 int getAndExecuteCommand(char* userInput, char* destCommandName, char* destArg_1, char* destArg_2, char* destArg_3) {
 
     // Obtenir la commande
-    printf("> ");
+    printf("%s> ", currentFile);
     fgets(userInput, (8 * 255), stdin);
     printf("\n");
 
@@ -74,9 +79,15 @@ int getAndExecuteCommand(char* userInput, char* destCommandName, char* destArg_1
     printf("Argument 2 choisi : %s\n", destArg_2);
     printf("Argument 3 choisi : %s\n", destArg_3);
 
+    // Malheureusement le switch ne fonctionne pas pour comparer les chaînes de caractères donc j'ai du faire le mur de if-else
     if (strcmp(destCommandName, "exit") == 1) {
         printf("Bye \n");
         return 1;
+
+    } else if (strcmp(destCommandName, "cd") == 1) {
+        if (cd_command(destArg_1, currentFile) != 0) {
+            printf("Erreur lors de l'exécution de la commande \'cd\'");
+        }
     }
 
     return 0;
