@@ -1,11 +1,16 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <direct.h>
 #include "main.h"
 #include "commands.h"
 
 // Variables globales
-char currentFile[] = "fileTest";
+// Dossier racine : le dossier courant au lancement du programme (on ne peut pas en sortir avec cd)
+char rootDir[256] = "";
+
+// Taille des tampons de saisie (entrée, commande et arguments)
+#define INPUT_SIZE 255
 
 int stringLength(char* string) {
 
@@ -20,6 +25,12 @@ int stringLength(char* string) {
 
 int sliceInput(char* userInput, char* destCommandName, char* destArg_1, char* destArg_2, char* destArg_3) {
 
+    // Réinitialiser les tampons (sinon l'ancien contenu reste d'une commande à l'autre)
+    memset(destCommandName, 0, INPUT_SIZE);
+    memset(destArg_1, 0, INPUT_SIZE);
+    memset(destArg_2, 0, INPUT_SIZE);
+    memset(destArg_3, 0, INPUT_SIZE);
+
     // On parcours l'entrée de l'utilisateur
     int currentArg = 0;
     int j = 0;
@@ -27,12 +38,6 @@ int sliceInput(char* userInput, char* destCommandName, char* destArg_1, char* de
 
         // Si on recontre un espace, on passe à l'argument à remplir suivant
         if (userInput[i] == ' ') {
-
-            // Gérer le cas où un espace est présent à la fin de l'entrée
-            if (i == (stringLength(userInput) - 2)) {
-                return 0;
-            }
-
             j = 0;
             currentArg++;
             continue;
@@ -66,29 +71,60 @@ int sliceInput(char* userInput, char* destCommandName, char* destArg_1, char* de
 // Récupérer l'input de l'utilisateur puis identifier et router vers la commande
 int getAndExecuteCommand(char* userInput, char* destCommandName, char* destArg_1, char* destArg_2, char* destArg_3) {
 
+    
+    // Afficher l'emplacement actuel relatif à la racine
+    char currentDir[256];
+    if (_getcwd(currentDir, sizeof(currentDir)) == NULL) {
+        return 1;
+    }
+    const char* relativeDir = currentDir + strlen(rootDir);
+
     // Obtenir la commande
-    printf("%s> ", currentFile);
-    fgets(userInput, (8 * 255), stdin);
+    printf("%s> ", relativeDir[0] == '\0' ? "\\" : relativeDir);
+    if (fgets(userInput, INPUT_SIZE, stdin) == NULL) {
+        return 1; // fin de l'entrée (Ctrl+Z / Ctrl+D)
+    }
+    userInput[strcspn(userInput, "\n")] = '\0'; // retirer le retour à la ligne
     printf("\n");
 
     // Découper la commande pour récupérer les arguments
     sliceInput(userInput, destCommandName, destArg_1, destArg_2, destArg_3);
 
+    // Temporaire
     printf("Commande choisie : %s\n", destCommandName);
     printf("Argument 1 choisi : %s\n", destArg_1);
     printf("Argument 2 choisi : %s\n", destArg_2);
     printf("Argument 3 choisi : %s\n", destArg_3);
 
     // Malheureusement le switch ne fonctionne pas pour comparer les chaînes de caractères donc j'ai du faire le mur de if-else
-    if (strcmp(destCommandName, "exit") == 1) {
+    if (strcmp(destCommandName, "exit") == 0) {
         printf("Bye \n");
         return 1;
 
-    } else if (strcmp(destCommandName, "cd") == 1) {
-        if (cd_command(destArg_1, currentFile) != 0) {
-            printf("Erreur lors de l'exécution de la commande \'cd\'");
+    } else if (strcmp(destCommandName, "cd") == 0) {
+        switch (cd_command(destArg_1, rootDir)) {
+            case 0 : break;
+            case 1 : printf("Erreur : argument invalide \n"); break;
+            case 2 : printf("Erreur : dossier introuvable \n"); break;
+            case 3 : printf("Erreur : impossible de sortir du dossier du projet \n"); break;
         }
-    }
+    
+    } else if (strcmp(destCommandName, "mkdir") == 0) {
+        switch (mkdir_command(destArg_1, rootDir)) {
+            case 0 : break;
+            case 1 : printf("Erreur : argument invalide \n"); break;
+            case 2 : printf("Erreur : échec de la création du dossier \n"); break;
+            case 3 : printf("Erreur : impossible de sortir du dossier du projet \n"); break;
+        }
+
+    } else if (strcmp(destCommandName, "touch") == 0) {
+        switch (touch_command(destArg_1, rootDir)) {
+            case 0 : break;
+            case 1 : printf("Erreur : argument invalide \n"); break;
+            case 2 : printf("Erreur : échec de la création du fichier \n"); break;
+            case 3 : printf("Erreur : impossible de sortir du dossier du projet \n"); break;
+        }
+    } 
 
     return 0;
 }
@@ -96,14 +132,20 @@ int getAndExecuteCommand(char* userInput, char* destCommandName, char* destArg_1
 int main() {
     printf("Hello world\n");
 
+    // Définir le dossier dans lequel le programme est lancé comme la racine
+    if (_getcwd(rootDir, sizeof(rootDir)) == NULL) {
+        printf("Erreur : impossible de déterminer le dossier de travail \n");
+        return 1;
+    }
+
     // Initialiser la chaîne qui stocke l'entrée de l'utilisateur
-    char userInput[255]; 
+    char userInput[INPUT_SIZE];
 
     // Initialiser les chaînes qui servent à stocker les arguments et la commande demandée
-    char choosenCommand[255] = "";
-    char choosenArg_1[255] = "";
-    char choosenArg_2[255] = "";
-    char choosenArg_3[255] = "";
+    char choosenCommand[INPUT_SIZE] = "";
+    char choosenArg_1[INPUT_SIZE] = "";
+    char choosenArg_2[INPUT_SIZE] = "";
+    char choosenArg_3[INPUT_SIZE] = "";
 
     do {
         printf("----------------------------\n");
