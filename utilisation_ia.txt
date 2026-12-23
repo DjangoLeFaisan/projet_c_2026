@@ -5,6 +5,7 @@ Utilisation de l'IA :
     - Vérification du dossier actuel (avec la commande cd)
     - Récupération du dossier actuel (toujours avec cd)
     - Gestion des chemins/sécurité pour rester dans le projet (avec mkdir)
+    - Boucle de copie des fichiers
 - Gains de temps (ce que j'aurais pu faire mais que j'ai délégué à l'IA pour gagner du temps)
     - Regroupement des tests de chemins dans un module outil
 

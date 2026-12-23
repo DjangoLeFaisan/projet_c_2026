@@ -6,10 +6,9 @@
 #include "commands.h"
 
 // Variables globales
-// Dossier racine : le dossier courant au lancement du programme (on ne peut pas en sortir avec cd)
 char rootDir[256] = "";
 
-// Taille des tampons de saisie (entrée, commande et arguments)
+// Taille des tampons de saisie 
 #define INPUT_SIZE 255
 
 int stringLength(char* string) {
@@ -25,7 +24,7 @@ int stringLength(char* string) {
 
 int sliceInput(char* userInput, char* destCommandName, char* destArg_1, char* destArg_2, char* destArg_3) {
 
-    // Réinitialiser les tampons (sinon l'ancien contenu reste d'une commande à l'autre)
+    // Réinitialiser les tampons 
     memset(destCommandName, 0, INPUT_SIZE);
     memset(destArg_1, 0, INPUT_SIZE);
     memset(destArg_2, 0, INPUT_SIZE);
@@ -36,7 +35,7 @@ int sliceInput(char* userInput, char* destCommandName, char* destArg_1, char* de
     int j = 0;
     for (int i = 0; i < stringLength(userInput); i++) {
 
-        // Si on recontre un espace, on passe à l'argument à remplir suivant
+        // Si on recontre un espace on passe à l'argument à remplir suivant
         if (userInput[i] == ' ') {
             j = 0;
             currentArg++;
@@ -82,7 +81,7 @@ int getAndExecuteCommand(char* userInput, char* destCommandName, char* destArg_1
     // Obtenir la commande
     printf("%s> ", relativeDir[0] == '\0' ? "\\" : relativeDir);
     if (fgets(userInput, INPUT_SIZE, stdin) == NULL) {
-        return 1; // fin de l'entrée (Ctrl+Z / Ctrl+D)
+        return 1;
     }
     userInput[strcspn(userInput, "\n")] = '\0'; // retirer le retour à la ligne
     printf("\n");
@@ -124,6 +123,54 @@ int getAndExecuteCommand(char* userInput, char* destCommandName, char* destArg_1
             case 2 : printf("Erreur : échec de la création du fichier \n"); break;
             case 3 : printf("Erreur : impossible de sortir du dossier du projet \n"); break;
         }
+
+    } else if (strcmp(destCommandName, "cp") == 0) {
+        switch (cp_command(destArg_1, destArg_2, rootDir)) {
+            case 0 : break;
+            case 1 : printf("Erreur : argument invalide \n"); break;
+            case 2 : printf("Erreur : chemin du fichier source invalide \n"); break;
+            case 3 : printf("Erreur : chemin du fichier de destination invalide \n"); break;
+            case 4 : printf("Erreur : veuillez choisir des fichiers différents \n"); break;
+            case 5 : printf("Erreur : échec de la copie du fichier \n"); break;
+        }
+
+    } else if (strcmp(destCommandName, "mv") == 0) {
+        switch (mv_command(destArg_1, destArg_2, rootDir)) {
+            case 0 : break;
+            case 1 : printf("Erreur : argument invalide \n"); break;
+            case 2 : printf("Erreur : chemin du fichier source invalide \n"); break;
+            case 3 : printf("Erreur : chemin du fichier de destination invalide \n"); break;
+            case 4 : printf("Erreur : veuillez choisir des fichiers différents \n"); break;
+            case 5 : printf("Erreur : échec du déplacement du fichier \n"); break;
+        }
+
+    } else if (strcmp(destCommandName, "rm") == 0) {
+        switch (rm_command(destArg_1, destArg_2, rootDir)) {
+            case 0 : break;
+            case 1 : printf("Erreur : argument invalide \n"); break;
+            case 2 : printf("Erreur : chemin invalide \n"); break;
+            case 3 : printf("Erreur : impossible de sortir du dossier du projet \n"); break;
+            case 4 : printf("Confirmation refusée \n"); break;
+        }
+
+    } else if (strcmp(destCommandName, "rmdir") == 0) {
+        switch (rmdir_command(destArg_1, destArg_2, rootDir)) {
+            case 0 : break;
+            case 1 : printf("Erreur : argument invalide \n"); break;
+            case 2 : printf("Erreur : chemin invalide \n"); break;
+            case 3 : printf("Erreur : impossible de sortir du dossier du projet \n"); break;
+            case 4 : printf("Confirmation refusée \n"); break;
+        }
+
+    } else if (strcmp(destCommandName, "cat") == 0) {
+        switch (cat_command(destArg_1, destArg_2, rootDir)) {
+            case 0 : break;
+            case 1 : printf("Erreur : argument invalide \n"); break;
+            case 2 : printf("Erreur : chemin invalide \n"); break;
+            case 3 : printf("Erreur : impossible de sortir du dossier du projet \n"); break;
+            case 4 : printf("Erreur : échec de l'ouverture du fichier \n"); break;
+        }
+
     } 
 
     return 0;
